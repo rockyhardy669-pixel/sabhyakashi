@@ -31,14 +31,14 @@
   <section class="section">
     <p class="eyebrow">Get in touch</p>
     <h1>A conversation about your next saree.</h1>
-    <p>Questions about a colour, pattern, or occasion? Business contact details will be added soon.</p>
-    <p class="note">Our business WhatsApp contact is coming soon. Enquiries are not yet available.</p>
-    <form class="form" id="contact-form">
+    <p>Questions about a colour, pattern, or occasion?</p>
+    <p class="note" id="whatsapp-unavailable">WhatsApp enquiries are not yet available.</p>
+    <form class="form" id="contact-form" hidden>
       <label>Name <input name="name" required></label>
       <label>Phone <input name="phone" type="tel" required></label>
       <label>Message <textarea name="message" rows="5" required placeholder="Weave, colour, occasion…"></textarea></label>
       <button class="btn" type="submit">Send on WhatsApp</button>
-      <p id="form-status" class="muted"></p>
+      <p id="form-status" class="muted" role="status"></p>
     </form>
   </section>
 

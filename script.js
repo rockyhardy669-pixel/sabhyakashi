@@ -3,7 +3,13 @@
   const store = window.SABHYA_STORE;
   const seed = window.SABHYAKASHI || { products: [], whatsapp: "" };
   const products = () => (store ? store.getLiveProducts() : seed.products);
-  const whatsapp = () => (store ? store.getSettings().whatsapp : seed.whatsapp);
+  // Customer links use the published number, never a browser-local preview setting.
+  const businessNumber = String(seed.whatsapp || "").replace(/[\s()+-]/g, "");
+  const canUseWhatsApp = /^91[6-9]\d{9}$/.test(businessNumber) &&
+    !/^91(\d)\1{9}$/.test(businessNumber) && businessNumber !== "919876543210";
+  const whatsappUrl = (message) => canUseWhatsApp
+    ? `https://wa.me/${businessNumber}?text=${encodeURIComponent(message)}`
+    : null;
 
   const rupees = (n) =>
     new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
@@ -108,6 +114,7 @@
     }
     const id = new URLSearchParams(location.search).get("id") || list[0].id;
     const p = list.find((x) => x.id === id) || list[0];
+    const orderUrl = whatsappUrl("I would like to order " + p.name + " from Sabhyakashi.");
     document.title = `${p.name} · Sabhyakashi`;
     root.innerHTML = `
       <img src="${p.image}" alt="${p.name}">
@@ -121,7 +128,9 @@
           <input id="qty" type="number" min="1" value="1">
         </div>
         <button class="btn" type="button" data-add="${p.id}">Add to bag</button>
-        <a class="btn btn-ghost" href="https://wa.me/${whatsapp()}?text=${encodeURIComponent("I would like to order " + p.name + " from Sabhyakashi.")}">Order on WhatsApp</a>
+        ${orderUrl
+          ? `<a class="btn btn-ghost" href="${orderUrl}">Order on WhatsApp</a>`
+          : '<p class="note">WhatsApp ordering is not yet available.</p>'}
         <p class="note">Sample listing. This catalogue does not accept online payments; confirm product details and availability before purchase.</p>
       </div>`;
   }
@@ -160,16 +169,20 @@
 
   const form = document.getElementById("contact-form");
   if (form) {
+    form.hidden = !canUseWhatsApp;
+    const unavailable = document.getElementById("whatsapp-unavailable");
+    if (unavailable) unavailable.hidden = canUseWhatsApp;
     form.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!canUseWhatsApp) return;
       const name = form.querySelector("[name=name]").value.trim();
       const phone = form.querySelector("[name=phone]")?.value.trim() || "";
       const note = form.querySelector("[name=message]").value.trim();
       const status = document.getElementById("form-status");
-      if (status) status.textContent = "Thank you. We will reply by phone or WhatsApp.";
       if (store) store.addEnquiry({ type: "contact", name, phone, message: note });
       const text = `Hello Sabhyakashi, I am ${name}. ${note}`;
-      window.open(`https://wa.me/${whatsapp()}?text=${encodeURIComponent(text)}`, "_blank");
+      window.open(whatsappUrl(text), "_blank", "noopener,noreferrer");
+      if (status) status.textContent = "Send your message in WhatsApp to complete the enquiry.";
       form.reset();
     });
   }

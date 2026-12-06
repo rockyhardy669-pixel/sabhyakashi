@@ -306,6 +306,8 @@ h2 { font-size: clamp(2rem, 4vw, 3rem); }
   font: inherit;
 }
 
+#contact-form[hidden] { display: none; }
+
 .form {
   display: grid;
   gap: 0.8rem;
